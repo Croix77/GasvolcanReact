@@ -15,14 +15,14 @@ function renderLogin() {
 it("muestra errores de validación al enviar formulario vacío", async () => {
   const user = userEvent.setup();
   renderLogin();
-  await user.click(screen.getByRole("button", { name: "Iniciar sesión" }));
+  await user.click(await screen.findByRole("button", { name: "Iniciar sesión" }));
   expect(screen.getByText("Escribe un correo válido.")).toBeInTheDocument();
 });
 
 it("alterna visibilidad de contraseña con botones mostrar/ocultar", async () => {
   const user = userEvent.setup();
   renderLogin();
-  const passwordInput = screen.getByLabelText("Contraseña", { exact: true });
+  const passwordInput = await screen.findByLabelText("Contraseña", { exact: true });
   expect(passwordInput).toHaveAttribute("type", "password");
   await user.click(screen.getByRole("button", { name: "Mostrar contraseña" }));
   expect(passwordInput).toHaveAttribute("type", "text");
@@ -33,39 +33,40 @@ it("alterna visibilidad de contraseña con botones mostrar/ocultar", async () =>
 it("rechaza credenciales incorrectas", async () => {
   const user = userEvent.setup();
   renderLogin();
-  await user.type(screen.getByLabelText("Correo electrónico"), "otro@example.com");
-  await user.type(screen.getByLabelText("Contraseña", { exact: true }), "Incorrecta123");
-  await user.click(screen.getByRole("button", { name: "Iniciar sesión" }));
-  expect(screen.getByRole("alert")).toHaveTextContent("Correo o contraseña incorrectos");
+  await user.type(await screen.findByLabelText("Correo electrónico"), "otro@example.com");
+  await user.type(await screen.findByLabelText("Contraseña", { exact: true }), "Incorrecta123");
+  await user.click(await screen.findByRole("button", { name: "Iniciar sesión" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent("Correo o contraseña incorrectos");
 });
 
 it("inicia sesión como administrador y redirige a admin", async () => {
   const user = userEvent.setup();
   renderLogin();
-  await user.type(screen.getByLabelText("Correo electrónico"), "admin@example.com");
-  await user.type(screen.getByLabelText("Contraseña", { exact: true }), "VolcanDemo123!");
-  await user.click(screen.getByRole("button", { name: "Iniciar sesión" }));
-  expect(screen.getByText("Conectado: Administrador")).toBeInTheDocument();
-  expect(screen.getByText("Sesión iniciada como administrador.")).toBeInTheDocument();
+  await user.type(await screen.findByLabelText("Correo electrónico"), "admin@gasvolcan.local");
+  await user.type(await screen.findByLabelText("Contraseña", { exact: true }), "Admin730c642d40b9253e6b07741bfa0d46ca406d");
+  await user.click(await screen.findByRole("button", { name: "Iniciar sesión" }));
+  expect(await screen.findByText("Conectado: Administrador")).toBeInTheDocument();
+  expect(screen.getByText("Sesión iniciada como Administrador.")).toBeInTheDocument();
 });
 
 it("inicia sesión como cliente sin mostrar controles admin", async () => {
   const user = userEvent.setup();
   renderLogin();
-  await user.type(screen.getByLabelText("Correo electrónico"), "cliente@example.com");
-  await user.type(screen.getByLabelText("Contraseña", { exact: true }), "ClienteDemo123!");
-  await user.click(screen.getByRole("button", { name: "Iniciar sesión" }));
-  expect(screen.getByText("Conectado: Cliente")).toBeInTheDocument();
+  await user.type(await screen.findByLabelText("Correo electrónico"), "cliente@gasvolcan.cl");
+  await user.type(await screen.findByLabelText("Contraseña", { exact: true }), "Clientef195aa1bd91e12c8a6c938e196d9abc4cfc0");
+  await user.click(await screen.findByRole("button", { name: "Iniciar sesión" }));
+  expect(await screen.findByText("Conectado: Cliente Demo")).toBeInTheDocument();
   expect(screen.queryByRole("link", { name: "Administración" })).not.toBeInTheDocument();
 });
 
 it("cierra sesión correctamente", async () => {
   const user = userEvent.setup();
   renderLogin();
-  await user.type(screen.getByLabelText("Correo electrónico"), "admin@example.com");
-  await user.type(screen.getByLabelText("Contraseña", { exact: true }), "VolcanDemo123!");
-  await user.click(screen.getByRole("button", { name: "Iniciar sesión" }));
+  await user.type(await screen.findByLabelText("Correo electrónico"), "admin@gasvolcan.local");
+  await user.type(await screen.findByLabelText("Contraseña", { exact: true }), "Admin730c642d40b9253e6b07741bfa0d46ca406d");
+  await user.click(await screen.findByRole("button", { name: "Iniciar sesión" }));
+  await screen.findByText("Conectado: Administrador");
   await user.click(screen.getByRole("button", { name: "Cerrar sesión" }));
-  expect(screen.getByRole("heading", { name: "Iniciar sesión" })).toBeInTheDocument();
+  expect(await screen.findByRole("heading", { name: "Iniciar sesión" })).toBeInTheDocument();
   expect(screen.getByText("Sesión cerrada. Ahora estás fuera de tu cuenta.")).toBeInTheDocument();
 });

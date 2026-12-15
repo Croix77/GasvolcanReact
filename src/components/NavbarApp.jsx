@@ -1,6 +1,7 @@
 ﻿import { Container, Nav, Navbar } from "react-bootstrap";
 import { NavLink, Link } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
+import { tieneRol } from "../services/auth";
 import { useState } from "react";
 
 function NavbarApp({ totalPedidos = 0 }) {
@@ -19,8 +20,10 @@ function NavbarApp({ totalPedidos = 0 }) {
               ["/", "Inicio"], ["/catalogo", "Catálogo"], ["/categorias", "Categorías"], ["/ofertas", "Ofertas"],
               ["/carrito", "Carrito"],
               ...(sesion ? [["/mis-pedidos", "Historial de pedidos"]] : []),
-              ["/nosotros", "Nosotros"], ["/contacto", "Contacto"],
-              ...(sesion?.rol === "administrador" ? [["/admin", "Administración"]] : []),
+              ...(tieneRol(sesion, ["CLIENTE"]) ? [["/checkout", "Checkout"]] : []),
+              ["/nosotros", "Nosotros"],
+              ...(tieneRol(sesion, ["CLIENTE", "ADMIN"]) ? [["/contacto", "Contacto"]] : []),
+              ...(tieneRol(sesion, ["ADMIN"]) ? [["/admin", "Administración"]] : []),
               ...(!sesion ? [["/login", "Iniciar sesión"]] : []),
             ].map(([ruta, nombre]) => (
               <Nav.Link key={ruta} as={NavLink} to={ruta} end={ruta === "/"} eventKey={ruta} aria-label={ruta === "/carrito" ? "Carrito" : undefined}>

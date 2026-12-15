@@ -1,13 +1,17 @@
-﻿import { useEffect, useState } from "react";
+﻿import { useCallback, useEffect, useState } from "react";
 import { AuthContext } from "./AuthContext";
 import {
+  REFRESH_WINDOW_MS,
+  debeRenovar,
   guardarSesion,
   iniciarSesion,
   limpiarSesion,
   recuperarSesion,
   renovarSesion,
-  debeRenovar,
+  sesionExpirada,
 } from "../services/auth";
+
+const MENSAJE_EXPIRADO = "Tu sesión ha expirado. Inicia sesión nuevamente.";
 
 function AuthProvider({ children }) {
   const [sesion, setSesion] = useState(null);
@@ -24,23 +28,39 @@ function AuthProvider({ children }) {
     return () => { activo = false; };
   }, []);
 
+  const finalizarSesion = useCallback((mensaje) => {
+    limpiarSesion();
+    setSesion(null);
+    if (mensaje) setAviso(mensaje);
+  }, []);
+
   useEffect(() => {
     if (!sesion?.token) return;
-    const restante = Math.max(0, sesion.vence - Date.now());
+    if (sesionExpirada(sesion)) {
+      finalizarSesion(MENSAJE_EXPIRADO);
+      return;
+    }
+    const restante = sesion.sinRenovar
+      ? sesion.vence - Date.now()
+      : sesion.vence - REFRESH_WINDOW_MS - Date.now();
     const timer = setTimeout(async () => {
-      if (debeRenovar(sesion)) {
-        try {
-          const renovada = await renovarSesion();
-          setSesion(renovada);
-          return;
-        } catch {}
+      if (sesion.sinRenovar || sesionExpirada(sesion)) {
+        finalizarSesion(MENSAJE_EXPIRADO);
+        return;
       }
-      limpiarSesion();
-      setSesion(null);
-      setAviso("Tu sesión ha expirado. Inicia sesión nuevamente.");
-    }, restante);
+      try {
+        const renovada = await renovarSesion();
+        if (sesionExpirada(renovada)) {
+          finalizarSesion(MENSAJE_EXPIRADO);
+          return;
+        }
+        setSesion(renovada);
+      } catch {
+        finalizarSesion(MENSAJE_EXPIRADO);
+      }
+    }, Math.max(0, restante));
     return () => clearTimeout(timer);
-  }, [sesion]);
+  }, [sesion, finalizarSesion]);
 
   async function entrar(correo, clave) {
     const nueva = await iniciarSesion(correo, clave);
@@ -50,21 +70,26 @@ function AuthProvider({ children }) {
   }
 
   function salir() {
-    limpiarSesion();
-    setSesion(null);
-    setAviso("Sesión cerrada. Ahora estás fuera de tu cuenta.");
+    finalizarSesion("Sesión cerrada. Ahora estás fuera de tu cuenta.");
   }
 
   async function asegurarToken() {
     if (!sesion) return null;
+    if (sesionExpirada(sesion)) {
+      finalizarSesion(MENSAJE_EXPIRADO);
+      return null;
+    }
     if (debeRenovar(sesion)) {
       try {
         const renovada = await renovarSesion();
+        if (sesionExpirada(renovada)) {
+          finalizarSesion(MENSAJE_EXPIRADO);
+          return null;
+        }
         setSesion(renovada);
         return renovada.token;
       } catch {
-        limpiarSesion();
-        setSesion(null);
+        finalizarSesion(MENSAJE_EXPIRADO);
         return null;
       }
     }

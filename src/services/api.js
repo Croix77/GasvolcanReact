@@ -43,3 +43,7 @@ export async function apiFetch(path, { method = "GET", body, auth = true, header
   }
   return data;
 }
+
+export function esErrorDeSesion(error) {
+  return error?.status === 401;
+}

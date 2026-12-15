@@ -1,20 +1,55 @@
-﻿import { apiFetch, getToken, setToken } from "./api";
+﻿import { apiFetch, esErrorDeSesion, getToken, setToken } from "./api";
 
 const SESION_KEY = "gas-volcan-sesion";
-const REFRESH_WINDOW_MS = 90000;
+export const REFRESH_WINDOW_MS = 90000;
+const DURACION_SESION_MS = 300000;
 
-function normalizarRol(rol) {
-  return rol === "ADMIN" ? "administrador" : "cliente";
+const ROLES_UI = {
+  ADMIN: "administrador",
+  VENDEDOR: "vendedor",
+  OPERADORA: "operadora",
+  REPARTIDOR: "repartidor",
+  CLIENTE: "cliente",
+};
+
+export function normalizarRol(rol) {
+  return ROLES_UI[String(rol || "").toUpperCase()] || "cliente";
 }
 
-function sesionDesdeRespuesta(res) {
+export function tieneRol(sesion, roles) {
+  if (!sesion) return false;
+  const actual = sesion.rolReal || sesion.rol;
+  return roles.some((rol) => rol === actual || normalizarRol(rol) === sesion.rol);
+}
+
+function expDelToken(token) {
+  try {
+    const payload = String(token).split(".")[1];
+    if (!payload) return null;
+    const base64 = payload.replace(/-/g, "+").replace(/_/g, "/");
+    const json = atob(base64.padEnd(Math.ceil(base64.length / 4) * 4, "="));
+    const exp = JSON.parse(json).exp;
+    return Number.isFinite(exp) ? exp * 1000 : null;
+  } catch {
+    return null;
+  }
+}
+
+function vencimiento(token) {
+  const exp = expDelToken(token);
+  return exp ?? Date.now() + DURACION_SESION_MS;
+}
+
+function sesionDesdeRespuesta(res, anterior = {}) {
+  const token = res.token || anterior.token;
+  const vence = token === anterior.token && anterior.vence ? anterior.vence : vencimiento(token);
   return {
-    token: res.token,
-    correo: res.correo,
-    rol: normalizarRol(res.rol),
-    rolReal: res.rol,
-    nombre: res.nombre || res.correo,
-    vence: Date.now() + 5 * 60 * 1000,
+    token,
+    correo: res.correo || anterior.correo,
+    rol: normalizarRol(res.rol || anterior.rolReal || anterior.rol),
+    rolReal: res.rol || anterior.rolReal || anterior.rol,
+    nombre: res.nombre || res.correo || anterior.nombre,
+    vence,
   };
 }
 
@@ -33,13 +68,14 @@ export async function iniciarSesion(correo, clave) {
 export async function recuperarSesion() {
   try {
     const raw = sessionStorage.getItem(SESION_KEY);
-    const sesion = raw ? JSON.parse(raw) : null;
-    const token = sesion?.token || getToken();
+    const guardada = raw ? JSON.parse(raw) : null;
+    const token = guardada?.token || getToken();
     if (!token) return null;
     setToken(token);
     const me = await apiFetch("/api/auth/me");
+    const vence = guardada?.token === token && guardada?.vence ? guardada.vence : vencimiento(token);
     const actual = {
-      ...sesion,
+      ...guardada,
       token,
       correo: me.correo,
       nombre: me.nombre || me.correo,
@@ -47,27 +83,35 @@ export async function recuperarSesion() {
       rolReal: me.rol,
       id: me.id,
       activo: me.activo,
-      vence: sesion?.vence || Date.now() + 5 * 60 * 1000,
+      vence,
     };
     guardarSesion(actual);
     return actual;
-  } catch {
-    limpiarSesion();
+  } catch (error) {
+    if (esErrorDeSesion(error)) limpiarSesion();
     return null;
   }
 }
 
 export async function renovarSesion() {
+  const anterior = leerSesion();
   const res = await apiFetch("/api/auth/refresh", { method: "POST" });
-  const sesion = sesionDesdeRespuesta(res);
-  const actual = { ...leerSesion(), ...sesion };
+  const actual = {
+    ...anterior,
+    ...sesionDesdeRespuesta(res, anterior),
+    sinRenovar: anterior?.token === actual.token,
+  };
   setToken(actual.token);
   guardarSesion(actual);
   return actual;
 }
 
 export function debeRenovar(sesion) {
-  return sesion?.vence && sesion.vence - Date.now() <= REFRESH_WINDOW_MS;
+  return Boolean(sesion?.token && !sesion.sinRenovar && sesion.vence - Date.now() <= REFRESH_WINDOW_MS);
+}
+
+export function sesionExpirada(sesion) {
+  return !sesion?.token || !Number.isFinite(sesion.vence) || sesion.vence <= Date.now();
 }
 
 export function leerSesion() {

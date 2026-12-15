@@ -12,9 +12,9 @@ function renderApp(ruta = "/catalogo") {
   );
 }
 
-function getProductCard(nombre) {
-  const catalogo = screen.getByRole("region", { name: "Catálogo de productos" });
-  return within(catalogo).getByRole("heading", { name: nombre, level: 2 }).closest("article");
+async function getProductCard(nombre) {
+  const catalogo = await screen.findByRole("region", { name: "Catálogo de productos" });
+  return (await within(catalogo).findByRole("heading", { name: nombre, level: 2 })).closest("article");
 }
 
 function getSidebar() {
@@ -52,7 +52,7 @@ it("recupera productos en la ruta Carrito y permite cambiar cantidad y vaciar", 
   localStorage.setItem("gas-el-volcan-carrito", JSON.stringify([{ id: "gas-15kg", cantidad: 1 }]));
   const user = userEvent.setup();
   renderApp("/carrito");
-  const pagina = screen.getByRole("region", { name: "Carrito (1)" });
+  const pagina = await screen.findByRole("region", { name: "Carrito (1)" });
   expect(within(pagina).getByRole("heading", { name: "Cilindro de Gas 15 Kg" })).toBeInTheDocument();
   await user.selectOptions(within(pagina).getByRole("combobox"), "2");
   expect(within(pagina).getByText("Total: $32.000")).toBeInTheDocument();
@@ -68,17 +68,17 @@ it("Inicio no muestra el catalogo y permite abrirlo con Ver productos", async ()
   renderApp("/");
   expect(screen.queryByRole("region", { name: "Catálogo de productos" })).not.toBeInTheDocument();
   expect(screen.queryByRole("searchbox")).not.toBeInTheDocument();
-  const cilindros = screen.getByRole("region", { name: "Cilindros de 5, 11 y 15 kg" });
-  expect(within(cilindros).getAllByRole("article")).toHaveLength(3);
+  const cilindros = await screen.findByRole("region", { name: "Cilindros de 5, 11 y 15 kg" });
+  expect(await within(cilindros).findAllByRole("article")).toHaveLength(3);
   for (const peso of [5, 11, 15]) {
-    expect(within(cilindros).getByRole("heading", { level: 2, name: `Cilindro de Gas ${peso} Kg` })).toBeInTheDocument();
+    expect(await within(cilindros).findByRole("heading", { level: 2, name: `Cilindro de Gas ${peso} Kg` })).toBeInTheDocument();
   }
 
   expect(getFloatingCartButton()).toHaveTextContent("0");
   await user.click(screen.getByRole("link", { name: "Ver productos" }));
   expect(screen.getByRole("heading", { level: 1, name: "Catálogo de productos" })).toBeInTheDocument();
   for (const peso of [5, 11, 15]) {
-    const card = getProductCard(`Cilindro de Gas ${peso} Kg`);
+    const card = await getProductCard(`Cilindro de Gas ${peso} Kg`);
     expect(within(card).getByRole("img")).toHaveAttribute("src");
   }
   const btn = getFloatingCartButton();
@@ -89,7 +89,7 @@ it("agrega productos y muestra sidebar con numeración", async () => {
   const user = userEvent.setup();
   renderApp();
   const espia = vi.spyOn(Storage.prototype, "setItem");
-  const card = getProductCard("Cilindro de Gas 15 Kg");
+  const card = await getProductCard("Cilindro de Gas 15 Kg");
   await user.click(within(card).getByRole("button", { name: "Añadir al Carrito" }));
   await user.click(within(card).getByRole("button", { name: "Añadir al Carrito" }));
 
@@ -105,7 +105,7 @@ it("agrega productos y muestra sidebar con numeración", async () => {
 it("permite eliminar y vaciar carrito desde sidebar", async () => {
   const user = userEvent.setup();
   renderApp();
-  const card = getProductCard("Cilindro de Gas 15 Kg");
+  const card = await getProductCard("Cilindro de Gas 15 Kg");
   await user.click(within(card).getByRole("button", { name: "Añadir al Carrito" }));
 
   await user.click(getFloatingCartButton());
@@ -115,7 +115,7 @@ it("permite eliminar y vaciar carrito desde sidebar", async () => {
   // tras eliminar, vuelve al botón flotante
   expect(getFloatingCartButton()).toHaveTextContent("0");
 
-  const card5 = getProductCard("Cilindro de Gas 5 Kg");
+  const card5 = await getProductCard("Cilindro de Gas 5 Kg");
   await user.click(within(card5).getByRole("button", { name: "Añadir al Carrito" }));
   await user.click(getFloatingCartButton());
   const sidebar2 = getSidebar();
@@ -129,7 +129,7 @@ it("limita a tres unidades el carrito guardado y los clics adicionales", async (
   localStorage.setItem("gas-el-volcan-carrito", JSON.stringify([{ id: "gas-15kg", cantidad: 90 }]));
   const user = userEvent.setup();
   const vista = renderApp();
-  const card = getProductCard("Cilindro de Gas 15 Kg");
+  const card = await getProductCard("Cilindro de Gas 15 Kg");
   await user.click(within(card).getByRole("button", { name: "Añadir al Carrito" }));
 
   await user.click(getFloatingCartButton());

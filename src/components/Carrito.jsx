@@ -1,6 +1,8 @@
 import { MAX_UNIDADES_POR_PRODUCTO } from "../utils/compra";
 import { moneda } from "../utils/moneda";
 import { Link } from "react-router-dom";
+import { useAuth } from "../hooks/useAuth";
+import { tieneRol } from "../services/auth";
 
 function Carrito({
   items,

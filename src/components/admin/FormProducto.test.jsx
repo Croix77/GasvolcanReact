@@ -10,7 +10,7 @@ it("renderiza formulario vacío para crear", () => {
   expect(screen.getByLabelText("Nombre del producto")).toHaveValue("");
   expect(screen.getByLabelText("Descripción")).toHaveValue("");
   expect(screen.getByLabelText("Categoría del producto")).toHaveValue("");
-  expect(screen.getByLabelText("Precio residencial (CLP)")).toBeInTheDocument();
+  expect(screen.getByLabelText("Precio (CLP)")).toBeInTheDocument();
   expect(screen.getByLabelText("Stock")).toBeInTheDocument();
   expect(screen.getByRole("checkbox", { name: "Destacar en ofertas" })).not.toBeChecked();
   expect(screen.getByRole("button", { name: "Guardar producto" })).toBeInTheDocument();
@@ -23,7 +23,7 @@ it("renderiza formulario con datos para editar", () => {
   expect(screen.getByLabelText("Nombre del producto")).toHaveValue("Test");
   expect(screen.getByLabelText("Descripción")).toHaveValue("Desc");
   expect(screen.getByLabelText("Categoría del producto")).toHaveValue("Reguladores");
-  expect(screen.getByLabelText("Precio residencial (CLP)")).toHaveValue(100);
+  expect(screen.getByLabelText("Precio (CLP)")).toHaveValue(100);
   expect(screen.getByLabelText("Stock")).toHaveValue(5);
   expect(screen.getByRole("checkbox", { name: "Destacar en ofertas" })).toBeChecked();
   expect(screen.getByRole("button", { name: "Cancelar edición" })).toBeInTheDocument();
@@ -47,7 +47,7 @@ it("llama onGuardar con datos válidos", async () => {
   await user.type(screen.getByLabelText("Nombre del producto"), "Nuevo");
   await user.type(screen.getByLabelText("Descripción"), "Descripción nueva");
   await user.selectOptions(screen.getByLabelText("Categoría del producto"), "Accesorios");
-  await user.type(screen.getByLabelText("Precio residencial (CLP)"), "1500");
+  await user.type(screen.getByLabelText("Precio (CLP)"), "1500");
   await user.type(screen.getByLabelText("Stock"), "10");
   await user.type(screen.getByLabelText("Precio anterior (CLP, opcional)"), "2000");
   await user.click(screen.getByLabelText("Destacar en ofertas"));

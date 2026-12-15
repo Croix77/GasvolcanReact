@@ -20,7 +20,7 @@ import ResultadoCompra from "./pages/ResultadoCompra";
 import AdminProductos from "./pages/admin/AdminProductos";
 import NoEncontrada from "./pages/NoEncontrada";
 import AuthProvider from "./contexts/AuthProvider";
-import RutaAdministrador from "./components/auth/RutaAdministrador";
+import RutaPorRol from "./components/auth/RutaPorRol";
 import Login from "./pages/Login";
 import AdminLayout from "./pages/admin/AdminLayout";
 import AdminInicio from "./pages/admin/AdminInicio";
@@ -67,12 +67,16 @@ function ContenidoApp() {
           <Route path="/productos/:id" element={<DetalleProducto productos={catalogo.productos} onAgregar={agregarProducto} />} />
           <Route path="/carrito" element={<Carrito {...carrito} esPagina />} />
           <Route path="/nosotros" element={<Nosotros />} />
-          <Route path="/contacto" element={<Contacto />} />
+          <Route element={<RutaPorRol roles={["CLIENTE", "ADMIN"]} />}>
+            <Route path="/contacto" element={<Contacto />} />
+          </Route>
           <Route path="/login" element={<Login />} />
           <Route path="/mis-pedidos" element={<MisPedidos {...historial} />} />
-          <Route path="/checkout" element={<Checkout items={carrito.items} vaciar={carrito.vaciar} onPedido={historial.agregar} />} />
+          <Route element={<RutaPorRol roles={["CLIENTE"]} />}>
+            <Route path="/checkout" element={<Checkout items={carrito.items} vaciar={carrito.vaciar} onPedido={historial.agregar} />} />
+          </Route>
           <Route path="/compra/:resultado" element={<ResultadoCompra />} />
-          <Route element={<RutaAdministrador />}>
+          <Route element={<RutaPorRol roles={["ADMIN"]} />}>
             <Route path="/admin" element={<AdminLayout />}>
               <Route index element={<AdminInicio productos={catalogo.productos} pedidos={historial.pedidos} />} />
               <Route path="productos" element={<AdminProductos {...catalogo} />} />

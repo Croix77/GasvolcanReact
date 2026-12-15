@@ -1,6 +1,5 @@
 import { render, screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
-import { expect, it, vi } from "vitest";
+import { expect, it } from "vitest";
 import ListaPedidos from "./ListaPedidos";
 
 const pedidos = [
@@ -9,12 +8,12 @@ const pedidos = [
 ];
 
 it("muestra 'No hay pedidos' si lista vacía", () => {
-  render(<ListaPedidos pedidos={[]} eliminar={vi.fn()} />);
+  render(<ListaPedidos pedidos={[]} />);
   expect(screen.getByText("No hay pedidos registrados.")).toBeInTheDocument();
 });
 
 it("renderiza lista de pedidos con datos", () => {
-  render(<ListaPedidos pedidos={pedidos} eliminar={vi.fn()} />);
+  render(<ListaPedidos pedidos={pedidos} />);
   expect(screen.getByText("Pedido ped-123")).toBeInTheDocument();
   expect(screen.getByText("Confirmado · $16.000")).toBeInTheDocument();
   expect(screen.getByText("Cilindro 15kg × 1")).toBeInTheDocument();
@@ -23,21 +22,21 @@ it("renderiza lista de pedidos con datos", () => {
   expect(screen.getByText("Cilindro 5kg × 1")).toBeInTheDocument();
 });
 
-it("muestra botón eliminar si prop eliminar existe", () => {
-  render(<ListaPedidos pedidos={pedidos} eliminar={vi.fn()} />);
-  expect(screen.getByRole("button", { name: "Eliminar pedido ped-123" })).toBeInTheDocument();
-  expect(screen.getByRole("button", { name: "Eliminar pedido ped-456" })).toBeInTheDocument();
-});
-
-it("oculta botón eliminar si no hay prop eliminar", () => {
+it("no expone acciones de eliminación", () => {
   render(<ListaPedidos pedidos={pedidos} />);
   expect(screen.queryByRole("button", { name: /Eliminar pedido/ })).not.toBeInTheDocument();
+  expect(screen.queryByRole("button")).not.toBeInTheDocument();
 });
 
-it("llama eliminar al click en botón", async () => {
-  const user = userEvent.setup();
-  const eliminar = vi.fn();
-  render(<ListaPedidos pedidos={pedidos} eliminar={eliminar} />);
-  await user.click(screen.getByRole("button", { name: "Eliminar pedido ped-123" }));
-  expect(eliminar).toHaveBeenCalledWith("ped-123");
+it("presenta la lista como solo lectura sin controles", () => {
+  render(<ListaPedidos pedidos={pedidos} />);
+  expect(screen.getByRole("heading", { name: "Pedido ped-123" })).toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: "Pedido ped-456" })).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: /Editar|Eliminar/ })).not.toBeInTheDocument();
+});
+
+it("no muestra controles cuando no hay pedidos", () => {
+  render(<ListaPedidos pedidos={[]} />);
+  expect(screen.getByText("No hay pedidos registrados.")).toBeInTheDocument();
+  expect(screen.queryByRole("button")).not.toBeInTheDocument();
 });
