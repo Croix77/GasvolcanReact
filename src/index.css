@@ -946,3 +946,42 @@ body { font-family: "Poppins", sans-serif; color: var(--gv-texto); background: v
 @media (max-width: 1199.98px) {
   .btn-whatsapp { width: 100%; margin-top: .75rem; }
 }
+
+.btn-gv { background: var(--gv-naranja); color: #fff; font-weight: 600; border: 2px solid var(--gv-naranja); border-radius: 999px; padding: .75rem 1.6rem; }
+.btn-gv:hover { background: var(--gv-naranja-oscuro); border-color: var(--gv-naranja-oscuro); color: #fff; }
+.btn-gv-borde { background: #fff; color: var(--gv-texto); font-weight: 600; border: 2px solid var(--gv-texto); border-radius: 999px; padding: .75rem 1.6rem; }
+.btn-gv-borde:hover { background: var(--gv-texto); color: #fff; }
+
+.hero__slide {
+  min-height: 520px;
+  display: flex;
+  align-items: center;
+  background-color: var(--gv-naranja-suave);
+  background-image:
+    linear-gradient(90deg, rgba(255,255,255,.92) 0%, rgba(255,255,255,.7) 40%, rgba(255,255,255,0) 70%),
+    var(--hero-img);
+  background-size: cover;
+  background-position: center right;
+}
+.hero__contenido { max-width: 560px; padding: 2rem 0; }
+.hero__etiqueta { display: inline-block; background: var(--gv-naranja); color: #fff; font-weight: 700; font-size: .85rem; text-transform: uppercase; padding: .35rem .9rem; border-radius: 8px; }
+.hero__titulo { font-weight: 700; font-size: clamp(2.2rem, 5vw, 3.8rem); line-height: 1.1; margin: 1rem 0; color: var(--gv-texto); }
+.hero__destacado { color: var(--gv-naranja); display: block; }
+.hero__texto { font-size: 1.1rem; color: var(--gv-texto); margin-bottom: 1.5rem; }
+.hero__acciones { display: flex; flex-wrap: wrap; gap: .75rem; }
+
+.hero .carousel-indicators { margin-bottom: 1rem; }
+.hero .carousel-indicators [data-bs-target] { width: 10px; height: 10px; border-radius: 50%; border: 0; background: #fff; opacity: .7; }
+.hero .carousel-indicators .active { background: var(--gv-naranja); opacity: 1; }
+.hero .carousel-control-prev-icon, .hero .carousel-control-next-icon { background-color: #fff; border-radius: 50%; padding: 1rem; background-size: 50%; filter: invert(1); box-shadow: var(--gv-sombra); }
+
+@media (max-width: 767.98px) {
+  .hero__slide { min-height: 460px; background-image: linear-gradient(180deg, rgba(255,255,255,.9) 0%, rgba(255,255,255,.75) 100%), var(--hero-img); }
+}
+
+.seccion-ofertas { margin: 3rem auto; }
+.seccion-titulo { display: flex; align-items: center; justify-content: center; gap: 1rem; font-weight: 700; margin-bottom: 1.5rem; }
+.seccion-titulo::before, .seccion-titulo::after { content: ""; width: 60px; height: 2px; background: var(--gv-naranja); }
+
+.navegacion .btn-whatsapp { font-size: .95rem; padding: .7rem 1.4rem; }
+.navegacion .nav-link { font-size: .95rem; }
