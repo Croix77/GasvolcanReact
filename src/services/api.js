@@ -18,8 +18,12 @@ export function setToken(token) {
 export async function apiFetch(path, { method = "GET", body, auth = true, headers = {} } = {}) {
   const opts = { method, headers: { ...headers } };
   if (body !== undefined) {
-    opts.headers["Content-Type"] = "application/json";
-    opts.body = JSON.stringify(body);
+    if (body instanceof FormData) {
+      opts.body = body;
+    } else {
+      opts.headers["Content-Type"] = "application/json";
+      opts.body = JSON.stringify(body);
+    }
   }
   if (auth) {
     const token = getToken();

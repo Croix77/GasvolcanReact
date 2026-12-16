@@ -6,8 +6,8 @@ function AdminLayout() {
         <p className="sobre-titulo">ADMINISTRACIÓN</p>
         <nav aria-label="Menú administrativo" className="list-group administracion-menu">
           {[
-            ["/admin", "Panel general"], ["/admin/productos", "Productos"], ["/admin/categorias", "Categorías"],
-            ["/admin/usuarios", "Usuarios"], ["/admin/pedidos", "Pedidos"], ["/admin/reportes", "Reportes"], ["/admin/perfil", "Perfil"],
+            ["/admin", "Panel general"], ["/admin/productos", "Productos"], ["/admin/categorias", "Categor�as"],
+            ["/admin/usuarios", "Usuarios"], ["/admin/pedidos", "Pedidos"], ["/admin/reportes", "Reportes"], ["/admin/ajustes-home", "Ajustes del Home"], ["/admin/perfil", "Perfil"],
           ].map(([ruta, nombre]) => (
             <NavLink key={ruta} to={ruta} end={ruta === "/admin"} className={({ isActive }) => `list-group-item list-group-item-action ${isActive ? "active" : ""}`}>
               {nombre}

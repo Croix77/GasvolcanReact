@@ -31,6 +31,7 @@ import ListaPedidos from "./components/pedidos/ListaPedidos";
 import { usePedidos } from "./hooks/usePedidos";
 import AdminCategorias from "./pages/admin/AdminCategorias";
 import AdminUsuarios from "./pages/admin/AdminUsuarios";
+import AdminHomeAjustes from "./pages/admin/AdminHomeAjustes";
 
 function ContenidoApp() {
   const { aviso, cerrarAviso } = useAuth();
@@ -85,6 +86,7 @@ function ContenidoApp() {
               <Route path="perfil" element={<AdminPerfil />} />
               <Route path="categorias" element={<AdminCategorias {...catalogo} />} />
               <Route path="usuarios" element={<AdminUsuarios />} />
+              <Route path="ajustes-home" element={<AdminHomeAjustes />} />
             </Route>
           </Route>
           <Route path="*" element={<NoEncontrada />} />

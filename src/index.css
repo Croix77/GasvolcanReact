@@ -6,7 +6,6 @@
 
 /* ===== Variables ===== */
 :root {
-  /* Paleta del resto de las páginas */
   --volcan: #bd3f14;
   --volcan-oscuro: #96300d;
   --tinta: #292723;
@@ -14,7 +13,6 @@
   --fondo: #faf8f4;
   --borde: #e8e2d9;
 
-  /* Paleta del rediseño (menú, hero e inicio) */
   --gv-naranja: #f26a1b;
   --gv-naranja-oscuro: #d9540a;
   --gv-naranja-suave: #fde3d3;
@@ -33,7 +31,7 @@ body {
   color: var(--gv-texto);
   font-family: "Poppins", "Segoe UI", system-ui, sans-serif;
   line-height: 1.6;
-  overflow-x: clip; /* el hero usa 100vw; evita scroll horizontal */
+  overflow-x: clip;
 }
 #root {
   min-height: 100svh;
@@ -277,27 +275,75 @@ label {
   }
 }
 
-/* ===== Hero ===== */
+/* ===== Hero: imagen de fondo a todo el ancho ===== */
 .hero-full {
   width: 100vw;
-  margin-left: calc(50% - 50vw); /* sale del contenedor y ocupa todo el ancho */
-  margin-top: -2rem; /* compensa el padding superior de .contenido-principal */
+  margin-left: calc(50% - 50vw);
+  margin-top: -2rem;
 }
+
 .hero__slide {
+  position: relative;
   min-height: 540px;
   display: flex;
   align-items: center;
-  background:
-    radial-gradient(circle at 75% 45%, #ffd2b3 0%, rgba(255, 210, 179, 0) 55%),
-    linear-gradient(100deg, #ffffff 0%, #fff3ea 55%, #fde3d3 100%);
+  overflow: hidden;
+  isolation: isolate;
+  background: #fce5d5;
 }
+
+/* La imagen se extiende por toda la superficie del slide. */
+.hero__visual {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -2;
+}
+
+.hero__imagen {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: cover;
+  object-position: center;
+  filter: none;
+}
+
+/* Degradado para que el texto siga siendo legible. */
+.hero__slide::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.97) 0%,
+    rgba(255, 243, 234, 0.91) 35%,
+    rgba(255, 243, 234, 0.45) 65%,
+    rgba(255, 243, 234, 0.08) 100%
+  );
+}
+
 .hero__grid {
+  position: static;
+  z-index: auto;
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  grid-template-columns: 1fr;
   align-items: center;
-  gap: 2rem;
+  width: 100%;
   padding: 2.5rem 1rem 3.5rem;
 }
+
+.hero__contenido {
+  position: relative;
+  z-index: 2;
+  max-width: 590px;
+}
+
 .hero__etiqueta {
   display: inline-block;
   background: var(--gv-naranja);
@@ -308,6 +354,7 @@ label {
   padding: 0.35rem 0.9rem;
   border-radius: 8px;
 }
+
 .hero__titulo {
   font-weight: 700;
   font-size: clamp(2rem, 3.4vw, 3.1rem);
@@ -315,49 +362,47 @@ label {
   margin: 1rem 0;
   color: var(--gv-texto);
 }
+
 .hero__destacado {
   display: block;
   color: var(--gv-naranja);
   font-size: 1.25em;
 }
+
 .hero__texto {
   font-size: 1.1rem;
   max-width: 520px;
   margin-bottom: 1.5rem;
 }
+
 .hero__acciones {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
 }
-.hero__visual {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-.hero__imagen {
-  width: auto;
-  max-width: 100%;
-  max-height: 440px;
-  object-fit: contain;
-  filter: drop-shadow(0 24px 28px rgba(0, 0, 0, 0.2));
-}
+
 .hero__placeholder {
   display: grid;
   place-items: center;
   width: min(100%, 360px);
   aspect-ratio: 1;
   border-radius: 50%;
-  background: linear-gradient(145deg, var(--gv-naranja) 0%, var(--gv-naranja-oscuro) 100%);
+  background: linear-gradient(
+    145deg,
+    var(--gv-naranja) 0%,
+    var(--gv-naranja-oscuro) 100%
+  );
   color: #fff;
   font-size: 9rem;
   box-shadow: var(--gv-sombra);
 }
+
 .hero .carousel-control-prev,
 .hero .carousel-control-next {
   width: 72px;
   opacity: 1;
 }
+
 .hero__flecha {
   display: grid;
   place-items: center;
@@ -370,14 +415,17 @@ label {
   box-shadow: var(--gv-sombra);
   transition: background 0.2s, color 0.2s;
 }
+
 .hero .carousel-control-prev:hover .hero__flecha,
 .hero .carousel-control-next:hover .hero__flecha {
   background: var(--gv-naranja);
   color: #fff;
 }
+
 .hero .carousel-indicators {
   margin-bottom: 1rem;
 }
+
 .hero .carousel-indicators [data-bs-target] {
   width: 10px;
   height: 10px;
@@ -387,46 +435,66 @@ label {
   opacity: 1;
   transition: width 0.25s, background-color 0.25s;
 }
+
 .hero .carousel-indicators .active {
   width: 28px;
   background-color: var(--gv-naranja);
 }
+
 @media (max-width: 1399.98px) {
   .hero .carousel-control-prev,
   .hero .carousel-control-next {
     width: 48px;
   }
+
   .hero__flecha {
     width: 38px;
     height: 38px;
   }
 }
+
 @media (max-width: 991.98px) {
   .hero__slide {
-    min-height: 0;
+    min-height: 540px;
   }
+
   .hero__grid {
-    grid-template-columns: 1fr;
-    gap: 1rem;
-    padding: 2rem 0.5rem 3.5rem;
+    padding: 2rem 1.5rem 3.5rem;
   }
-  .hero__imagen {
-    max-height: 260px;
+
+  .hero__contenido {
+    max-width: 100%;
   }
-  .hero__placeholder {
-    width: 200px;
-    font-size: 5rem;
+
+  .hero__slide::before {
+    background: linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.96) 0%,
+      rgba(255, 243, 234, 0.82) 70%,
+      rgba(255, 243, 234, 0.65) 100%
+    );
   }
+
   .hero .carousel-control-prev,
   .hero .carousel-control-next {
-    display: none; /* en el celular se desliza con el dedo */
+    display: none;
   }
 }
+
 @media (max-width: 767.98px) {
   .hero-full {
     margin-top: -1rem;
   }
+
+  .hero__slide {
+    min-height: 500px;
+  }
+
+  .hero__grid {
+    padding: 2rem 1rem 3.5rem;
+  }
 }
+
 @media (max-width: 575.98px) {
   .hero__acciones .btn {
     flex: 1 1 100%;

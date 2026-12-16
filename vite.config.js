@@ -14,6 +14,10 @@ export default defineConfig({
         target: "http://127.0.0.1:8082",
         changeOrigin: true,
       },
+      "/api/v1/home": {
+        target: "http://127.0.0.1:8082",
+        changeOrigin: true,
+      },
       "/api/v1/productos": {
         target: "http://127.0.0.1:8083",
         changeOrigin: true,
