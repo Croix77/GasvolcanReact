@@ -65,6 +65,14 @@ export async function iniciarSesion(correo, clave) {
   return sesion;
 }
 
+export async function registrarCliente(nombre, correo, password) {
+  return apiFetch("/api/auth/registro", {
+    method: "POST",
+    body: { nombre, correo, password },
+    auth: false,
+  });
+}
+
 export async function recuperarSesion() {
   try {
     const raw = sessionStorage.getItem(SESION_KEY);

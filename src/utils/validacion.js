@@ -62,13 +62,31 @@ function correoValido(correo) {
 }
 export function validarLogin(datos) {
   const errores = {};
-  if (!correoValido(datos.correo)) errores.correo = "Escribe un correo válido.";
+  if (!correoValido(datos.correo)) errores.correo = "Escribe un correo vǭlido.";
   if (
     typeof datos.clave !== "string" ||
     datos.clave.length < 8 ||
     datos.clave.length > 128
   )
-    errores.clave = "La contraseña debe tener entre 8 y 128 caracteres.";
+    errores.clave = "La contrase��a debe tener entre 8 y 128 caracteres.";
+  return errores;
+}
+
+export function validarRegistro(datos) {
+  const errores = {};
+  if (!nombreValido(datos.nombre))
+    errores.nombre = "Escribe un nombre de al menos 2 caracteres.";
+  if (!correoValido(datos.correo)) errores.correo = "Escribe un correo vǭlido.";
+  if (
+    typeof datos.password !== "string" ||
+    datos.password.length < 8 ||
+    datos.password.length > 72
+  )
+    errores.password = "La contrase��a debe tener entre 8 y 72 caracteres.";
+  if (typeof datos.confirmarPassword !== "string" || !datos.confirmarPassword)
+    errores.confirmarPassword = "Confirma tu contrase��a.";
+  else if (datos.confirmarPassword !== datos.password)
+    errores.confirmarPassword = "Las contrase��as no coinciden.";
   return errores;
 }
 

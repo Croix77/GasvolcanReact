@@ -22,6 +22,7 @@ import NoEncontrada from "./pages/NoEncontrada";
 import AuthProvider from "./contexts/AuthProvider";
 import RutaPorRol from "./components/auth/RutaPorRol";
 import Login from "./pages/Login";
+import Registro from "./pages/Registro";
 import AdminLayout from "./pages/admin/AdminLayout";
 import AdminInicio from "./pages/admin/AdminInicio";
 import AdminPerfil from "./pages/admin/AdminPerfil";
@@ -72,6 +73,7 @@ function ContenidoApp() {
             <Route path="/contacto" element={<Contacto />} />
           </Route>
           <Route path="/login" element={<Login />} />
+          <Route path="/registro" element={<Registro />} />
           <Route path="/mis-pedidos" element={<MisPedidos {...historial} />} />
           <Route element={<RutaPorRol roles={["CLIENTE"]} />}>
             <Route path="/checkout" element={<Checkout items={carrito.items} vaciar={carrito.vaciar} onPedido={historial.agregar} />} />

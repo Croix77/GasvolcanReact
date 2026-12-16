@@ -1,5 +1,5 @@
 ﻿import { useState } from "react";
-import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 import { validarLogin, enfocarPrimerError } from "../utils/validacion";
 import CampoFormulario from "../components/CampoFormulario";
@@ -68,6 +68,9 @@ function Login() {
           </button>
         </div>
       </form>
+      <p className="mt-3 mb-0">
+        ¿No tienes una cuenta? <Link to="/registro">Regístrate</Link>
+      </p>
     </section>
   );
 }
