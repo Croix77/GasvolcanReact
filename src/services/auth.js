@@ -104,10 +104,11 @@ export async function recuperarSesion() {
 export async function renovarSesion() {
   const anterior = leerSesion();
   const res = await apiFetch("/api/auth/refresh", { method: "POST" });
+  const renovada = sesionDesdeRespuesta(res, anterior);
   const actual = {
     ...anterior,
-    ...sesionDesdeRespuesta(res, anterior),
-    sinRenovar: anterior?.token === actual.token,
+    ...renovada,
+    sinRenovar: anterior?.token === renovada.token,
   };
   setToken(actual.token);
   guardarSesion(actual);
