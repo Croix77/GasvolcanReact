@@ -18,8 +18,10 @@ it("regresa al historial al ingresar como cliente y lo protege al cerrar sesion"
   await user.type(screen.getByLabelText("Contraseña", { exact: true }), "Clientef195aa1bd91e12c8a6c938e196d9abc4cfc0");
   await user.click(screen.getByRole("button", { name: "Iniciar sesión" }));
   expect(await screen.findByRole("heading", { level: 1, name: "Historial de pedidos" })).toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: "Cliente Demo" }));
   expect(screen.getByRole("link", { name: "Historial de pedidos" })).toBeInTheDocument();
   await user.click(screen.getByRole("button", { name: "Cerrar sesión" }));
   expect(await screen.findByRole("heading", { name: "Iniciar sesión" })).toBeInTheDocument();
   expect(screen.queryByRole("link", { name: "Historial de pedidos" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("heading", { name: "Historial de pedidos" })).not.toBeInTheDocument();
 });

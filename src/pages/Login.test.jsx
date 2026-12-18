@@ -45,7 +45,7 @@ it("inicia sesión como administrador y redirige a admin", async () => {
   await user.type(await screen.findByLabelText("Correo electrónico"), "admin@gasvolcan.local");
   await user.type(await screen.findByLabelText("Contraseña", { exact: true }), "Admin730c642d40b9253e6b07741bfa0d46ca406d");
   await user.click(await screen.findByRole("button", { name: "Iniciar sesión" }));
-  expect(await screen.findByText("Conectado: Administrador")).toBeInTheDocument();
+  expect(await screen.findByRole("heading", { level: 1, name: "Panel de administración" })).toBeInTheDocument();
   expect(screen.getByText("Sesión iniciada como Administrador.")).toBeInTheDocument();
 });
 
@@ -55,7 +55,9 @@ it("inicia sesión como cliente sin mostrar controles admin", async () => {
   await user.type(await screen.findByLabelText("Correo electrónico"), "cliente@gasvolcan.cl");
   await user.type(await screen.findByLabelText("Contraseña", { exact: true }), "Clientef195aa1bd91e12c8a6c938e196d9abc4cfc0");
   await user.click(await screen.findByRole("button", { name: "Iniciar sesión" }));
-  expect(await screen.findByText("Conectado: Cliente Demo")).toBeInTheDocument();
+  expect(await screen.findByRole("heading", { level: 1, name: "Catálogo de productos" })).toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: "Cliente Demo" }));
+  expect(screen.getByRole("link", { name: "Historial de pedidos" })).toBeInTheDocument();
   expect(screen.queryByRole("link", { name: "Administración" })).not.toBeInTheDocument();
 });
 
@@ -65,7 +67,7 @@ it("cierra sesión correctamente", async () => {
   await user.type(await screen.findByLabelText("Correo electrónico"), "admin@gasvolcan.local");
   await user.type(await screen.findByLabelText("Contraseña", { exact: true }), "Admin730c642d40b9253e6b07741bfa0d46ca406d");
   await user.click(await screen.findByRole("button", { name: "Iniciar sesión" }));
-  await screen.findByText("Conectado: Administrador");
+  await user.click(await screen.findByRole("button", { name: "Administrador", exact: true }));
   await user.click(screen.getByRole("button", { name: "Cerrar sesión" }));
   expect(await screen.findByRole("heading", { name: "Iniciar sesión" })).toBeInTheDocument();
   expect(screen.getByText("Sesión cerrada. Ahora estás fuera de tu cuenta.")).toBeInTheDocument();

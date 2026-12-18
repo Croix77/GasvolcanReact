@@ -62,13 +62,13 @@ function correoValido(correo) {
 }
 export function validarLogin(datos) {
   const errores = {};
-  if (!correoValido(datos.correo)) errores.correo = "Escribe un correo vǭlido.";
+  if (!correoValido(datos.correo)) errores.correo = "Escribe un correo válido.";
   if (
     typeof datos.clave !== "string" ||
     datos.clave.length < 8 ||
     datos.clave.length > 128
   )
-    errores.clave = "La contrase��a debe tener entre 8 y 128 caracteres.";
+    errores.clave = "La contraseña debe tener entre 8 y 128 caracteres.";
   return errores;
 }
 
